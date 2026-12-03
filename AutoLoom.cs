@@ -12,7 +12,7 @@ namespace VaporWares
         public const int BASE_PROCESSING_SPEED = 20;
         public static GameItem CreateAutoLoom()
         {
-            (PixelWindow itemWindow, GameSlotInventory batterySlot, GameGridInventory moduleGrid, GameGridInventory inputGrid, GameGridInventory outputGrid, GameSlotInventory noteSlot) = CreateMachineInventoryWindow();
+            (PixelWindow itemWindow, GameSlotInventory batterySlot, GameGridInventory moduleGrid, GameGridInventory inputGrid, GameGridInventory outputGrid) = CreateMachineInventoryWindow();
 
             inputGrid.mayInventoryAddItemFunc = (item, _) =>
             {
@@ -22,9 +22,6 @@ namespace VaporWares
 
             outputGrid.mayInventoryAddItemFunc = (item, _) => item.identifier.Equals("kotton_fabric") || item.identifier.Equals("vaporwares_zilk_fabric")
                                                             || item.identifier.Equals("vaporwares_kotton_bolt") || item.identifier.Equals("vaporwares_zilk_bolt");
-
-            //noteSlot.mayInventoryAddItemFunc = (item, _) => item.identifier.Equals("postit");
-            noteSlot.SetBackgroundFadeSprite("Items/items_tool", "postit");
 
 
             GameItem machine = ItemDirectory.CreateEmptyItem()
@@ -89,8 +86,9 @@ namespace VaporWares
                 string ResourceConsumed = "kotton_fiber";
                 int ResourceCount = 3;
                 string ProductionItem = "kotton_fabric";
-                int ProductionCount = 4;
+                int ProductionCount = 3;
                 int TargetProgress = 40;
+                int TargetDurability = 0;
                 //Determine which process to work, go most valuable first.
                 if(inputGrid.childItems.FindAll(x => x.identifier.Contains("vaporwares_zilk_fabric")).Count >= 3)
                 {
@@ -99,6 +97,7 @@ namespace VaporWares
                     ProductionItem = "vaporwares_zilk_bolt";
                     ProductionCount = 1;
                     TargetProgress = 45;
+                    TargetDurability = 0;
                 }
                 else if (inputGrid.childItems.FindAll(x => x.identifier.Contains("vaporwares_zilk_fiber")).Count >= 3)
                 {
@@ -107,6 +106,7 @@ namespace VaporWares
                     ProductionItem = "vaporwares_zilk_fabric";
                     ProductionCount = 2;
                     TargetProgress = 60;
+                    TargetDurability = 1000;
                 }
                 else if (inputGrid.childItems.FindAll(x => x.identifier.Contains("kotton_fabric")).Count >= 3)
                 {
@@ -115,6 +115,36 @@ namespace VaporWares
                     ProductionItem = "vaporwares_kotton_bolt";
                     ProductionCount = 1;
                     TargetProgress = 30;
+                    TargetDurability = 0;
+                }
+                else if (inputGrid.childItems.FindAll(x => x.identifier.Contains("kotton_fiber")).Count >= 1)
+                {
+                    var currentFiber = inputGrid.childItems.FindAll(x => x.identifier.Contains("kotton_fiber")).Count;
+                    currentFiber = Math.Min(currentFiber, 3);
+                    ResourceConsumed = "kotton_fiber";
+                    ResourceCount = currentFiber;
+                    ProductionItem = "kotton_fabric";
+                    ProductionCount = currentFiber;
+                    TargetProgress = currentFiber*15;
+                    TargetDurability = 1000;
+                }
+                else if (inputGrid.childItems.FindAll(x => x.identifier.Contains("vaporwares_kotton_bolt")).Count >= 2)
+                {
+                    ResourceConsumed = "vaporwares_kotton_bolt";
+                    ResourceCount = 2;
+                    ProductionItem = "vaporwares_kotton_bolt";
+                    ProductionCount = 1;
+                    TargetProgress = 5;
+                    TargetDurability = 0;
+                }
+                else if (inputGrid.childItems.FindAll(x => x.identifier.Contains("zilk_fabric_bolt")).Count >= 2)
+                {
+                    ResourceConsumed = "vaporwares_zilk_bolt";
+                    ResourceCount = 2;
+                    ProductionItem = "vaporwares_zilk_bolt";
+                    ProductionCount = 1;
+                    TargetProgress = 5;
+                    TargetDurability = 0;
                 }
 
 
@@ -150,7 +180,7 @@ namespace VaporWares
 
                     if (MachineProgressHelper.IsProgressTypeMachineFinished(item))
                     {
-                        FinishSynthesis(item, Materials, outputGrid, ProductionItem, ProductionCount);
+                        FinishSynthesis(item, Materials, outputGrid, ProductionItem, ProductionCount, TargetDurability);
                         item.SetSpriteAndShape("Items/items_tool2", "printer_off");
                     }
                 }
@@ -169,7 +199,7 @@ namespace VaporWares
                             MachineProgressHelper.FinishProgressTypeMachine(item);
                             return;
                         }
-                        FinishSynthesis(item, Materials, outputGrid, ProductionItem, ProductionCount);
+                        FinishSynthesis(item, Materials, outputGrid, ProductionItem, ProductionCount, TargetDurability);
                     }
                 }
             };
@@ -177,67 +207,59 @@ namespace VaporWares
             return machine;
         }
 
-        public static void FinishSynthesis(GameItem machine, List<GameItem> materials, GameGridInventory outputGrid, string ProductionItem, int ProductionCount)
+        public static void FinishSynthesis(GameItem machine, List<GameItem> materials, GameGridInventory outputGrid, string ProductionItem, int ProductionCount, int TargetDurability)
         {
             MachineProgressHelper.FinishProgressTypeMachine(machine);
+            var DurabilityTotal = 0;
             foreach (var mat in materials)
             {
+                DurabilityTotal += DurabilityHelper.GetRealDurability(mat);
                 mat.Destroy();
             }
             for (int i = 0; i < ProductionCount; i++)
             {
-                GraphUtils.TryAcceptAll(outputGrid, DirectoryMaster.Item(ProductionItem));
+                var itm = DirectoryMaster.Item(ProductionItem);
+                if(DurabilityTotal > TargetDurability)
+                {
+                    DurabilityHelper.SetCurrentDurability(itm, DurabilityTotal);
+                }
+                else
+                {
+                    DurabilityHelper.SetCurrentDurability(itm, TargetDurability);
+                }
+                GraphUtils.TryAcceptAll(outputGrid, itm);
             }
         }
 
-        public static (PixelWindow, GameSlotInventory, GameGridInventory, GameGridInventory, GameGridInventory, GameSlotInventory) CreateMachineInventoryWindow(bool isDraggable = true, bool isCentered = true, int minWidth = 5)
+        public static (PixelWindow, GameSlotInventory, GameGridInventory, GameGridInventory, GameGridInventory) CreateMachineInventoryWindow(bool isDraggable = true, bool isCentered = true, int minWidth = 5)
         {
             PixelWindow window = new PixelWindow(isDraggable, "Auto Loom", WindowStyle.Machinery);
-            GridPixelElement mainGrid = new GridPixelElement(5, 2, isCentered);
+            GridPixelElement mainGrid = new GridPixelElement(4, 2, isCentered);
 
             GameSlotInventory batterySlot = new GameSlotInventory();
             GameGridInventory moduleGrid = new GameGridInventory(MachineHelper.DEFAULT_MODULE_BAY_CONFIG, MachineHelper.DEFAULT_MODULE_BAY_WIDTH);
             GameGridInventory inputGrid = new GameGridInventory(3, 6);
             GameGridInventory outputGrid = new GameGridInventory(6, 4);
-            GameSlotInventory noteSlot = new GameSlotInventory();
 
 
             TagElement batteryLabel = new TagElement().SetText("Battery");
             TagElement moduleLabel = new TagElement().SetText("Modules");
             TagElement inputLabel = new TagElement().SetText("Material");
             TagElement outputLabel = new TagElement().SetText("Output");
-            TagElement noteLabel = new TagElement().SetText("Note");
 
             mainGrid.Attach(batteryLabel, 0, 0, minimumHeight: 20, minimumWidth: 20);
             mainGrid.Attach(moduleLabel, 1, 0, minimumHeight: 20, minimumWidth: 20);
             mainGrid.Attach(inputLabel, 2, 0, minimumHeight: 20, minimumWidth: minWidth);
             mainGrid.Attach(outputLabel, 3, 0, minimumHeight: 20, minimumWidth: 5);
-            mainGrid.Attach(noteLabel, 4, 0, minimumHeight: 5, minimumWidth: 5);
 
             mainGrid.Attach(batterySlot, 0, 1, minimumHeight: 50, minimumWidth: 20);
             mainGrid.Attach(moduleGrid, 1, 1, minimumHeight: 50, minimumWidth: 116);
             mainGrid.Attach(inputGrid, 2, 1, minimumHeight: 50, minimumWidth: 100);
             mainGrid.Attach(outputGrid, 3, 1, minimumHeight: 100, minimumWidth: 100);
-            mainGrid.Attach(noteSlot, 4, 1, minimumHeight: 5, minimumWidth: 5);
 
             window.Attach(mainGrid);
 
-            return (window, batterySlot, moduleGrid, inputGrid, outputGrid, noteSlot);
+            return (window, batterySlot, moduleGrid, inputGrid, outputGrid);
         }
-
-        public static GameItem CreateNote()
-        {
-            GameItem item = DirectoryMaster.Item("postit", isOwned: true);
-
-            item.name = "AutoLoom - Instructions";
-            item.shortDescription = "Place a battery in the power slot and load Kotton or Zilk into the input row. Each synthesis cycle consumes 2 Kotton or 2 Zilk and runs for 1 day, producing 1 Kotton Fabric or 1 Zilk Fabric respectively in the output grid.\n\nUniversal modules can be installed in the module bay to improve power efficiency, production speed, and quality bonuses.";
-
-            item.SetGameItemType(TypeHelper.DOCUMENT);
-            item.EnableTag(GeneralHelper.IMPORTANT_TAG);
-            item.unitValue = 0;
-
-            return item;
-        }
-
     }
 }

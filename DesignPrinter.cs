@@ -11,7 +11,7 @@ namespace VaporWares
         public const int BASE_PROCESSING_SPEED = 25;
         public static GameItem CreateDesignPrinter()
         {
-            (PixelWindow itemWindow, GameSlotInventory batterySlot, GameGridInventory moduleGrid, GameSlotInventory clothingSlot, GameGridInventory inputGrid, GameSlotInventory chipSlot, GameGridInventory outputGrid, GameSlotInventory noteSlot) = CreateMachineInventoryWindow();
+            (PixelWindow itemWindow, GameSlotInventory batterySlot, GameGridInventory moduleGrid, GameSlotInventory clothingSlot, GameGridInventory inputGrid, GameSlotInventory chipSlot, GameGridInventory outputGrid) = CreateMachineInventoryWindow();
 
             inputGrid.mayInventoryAddItemFunc = (item, _) =>
             {
@@ -32,10 +32,6 @@ namespace VaporWares
             };
 
             outputGrid.mayInventoryAddItemFunc = (item, _) => item.identifier.Contains("vaporwares_clothing_") && item.identifier.Contains("design");
-
-            noteSlot.mayInventoryAddItemFunc = (item, _) => item.identifier.Equals("postit");
-            noteSlot.SetBackgroundFadeSprite("Items/items_tool", "postit");
-            
 
             GameItem machine = ItemDirectory.CreateEmptyItem()
                 .SetContentWindow(itemWindow)
@@ -135,19 +131,7 @@ namespace VaporWares
                 }
 
 
-                List<GameItem> Materials = new List<GameItem>();
-                foreach (var child in inputGrid.childItems)
-                {
-                    //Check CMYK values!
-                    //if (child.identifier.Equals(ResourceConsumed))
-                    //{
-                    //    Materials.Add(child);
-                    //    if (Materials.Count >= ResourceCount)
-                    //    {
-                    //        break;
-                    //    }
-                    //}
-                }
+
 
 
                 string state = MachineProgressHelper.GetMachineState(item);
@@ -170,9 +154,73 @@ namespace VaporWares
                     clothingSlot.LockInv();
                     chipSlot.LockInv();
 
+
+                    //Find and Spend dyes!
+                    if (ResCyanAmount > 0)
+                    {
+                        foreach (var child in inputGrid.childItems)
+                        {
+                            if (child.identifier.Contains("Cyan") || child.identifier.Contains("Cart"))
+                            {
+                                if (DurabilityHelper.GetRealDurability(child) >= ResCyanAmount)
+                                {
+                                    DurabilityHelper.ChangeDurability(child, -ResCyanAmount);
+                                }
+                                ResCyanAmount = 0;
+                            }
+                        }
+                    }
+                    if (ResMagentaAmount > 0)
+                    {
+                        foreach (var child in inputGrid.childItems)
+                        {
+                            if (child.identifier.Contains("Magenta") || child.identifier.Contains("Cart"))
+                            {
+                                if (DurabilityHelper.GetRealDurability(child) >= ResMagentaAmount)
+                                {
+                                    DurabilityHelper.ChangeDurability(child, -ResMagentaAmount);
+                                }
+                                ResMagentaAmount = 0;
+                            }
+                        }
+                    }
+
+                    if (ResYellowAmount > 0)
+                    {
+                        foreach (var child in inputGrid.childItems)
+                        {
+                            if (child.identifier.Contains("Yellow") || child.identifier.Contains("Cart"))
+                            {
+                                if (DurabilityHelper.GetRealDurability(child) >= ResYellowAmount)
+                                {
+                                    DurabilityHelper.ChangeDurability(child, -ResYellowAmount);
+                                }
+                                ResYellowAmount = 0;
+                            }
+                        }
+                    }
+                    if (ResBlackAmount > 0)
+                    {
+                        foreach (var child in inputGrid.childItems)
+                        {
+                            if (child.identifier.Contains("Black") || child.identifier.Contains("Cart"))
+                            {
+                                if (DurabilityHelper.GetRealDurability(child) >= ResBlackAmount)
+                                {
+                                    DurabilityHelper.ChangeDurability(child, -ResBlackAmount);
+                                }
+                                ResBlackAmount = 0;
+                            }
+                        }
+                    }
+                    if(ResBlackAmount != 0 || ResCyanAmount != 0 || ResMagentaAmount != 0 || ResYellowAmount != 0)
+                    {
+                        return;
+                    }
+
                     if (MachineProgressHelper.IsProgressTypeMachineFinished(item))
                     {
-                        FinishSynthesis(item, Clothing, Materials, outputGrid, ProductionItem);
+                        FinishSynthesis(item, Clothing, inputGrid.childItems, outputGrid, ProductionItem);
                         moduleGrid.UnlockInv();
                         inputGrid.UnlockInv();
                         clothingSlot.UnlockInv();
@@ -199,7 +247,7 @@ namespace VaporWares
                             MachineProgressHelper.FinishProgressTypeMachine(item);
                             return;
                         }
-                        FinishSynthesis(item, Clothing, Materials, outputGrid, ProductionItem);
+                        FinishSynthesis(item, Clothing, inputGrid.childItems, outputGrid, ProductionItem);
                     }
                 }
             };
@@ -207,7 +255,7 @@ namespace VaporWares
             return machine;
         }
 
-        public static void FinishSynthesis(GameItem machine, GameItem clothing, List<GameItem> materials, GameGridInventory outputGrid, string ProductionItem)
+        public static void FinishSynthesis(GameItem machine, GameItem clothing, List<GameItem> dyes, GameGridInventory outputGrid, string ProductionItem)
         {
             MachineProgressHelper.FinishProgressTypeMachine(machine);
             clothing.Destroy();
@@ -215,10 +263,10 @@ namespace VaporWares
             GraphUtils.TryAcceptAll(outputGrid, DirectoryMaster.Item(ProductionItem));
         }
 
-        public static (PixelWindow, GameSlotInventory, GameGridInventory, GameSlotInventory, GameGridInventory, GameSlotInventory, GameGridInventory, GameSlotInventory) CreateMachineInventoryWindow(bool isDraggable = true, bool isCentered = true, int minWidth = 5)
+        public static (PixelWindow, GameSlotInventory, GameGridInventory, GameSlotInventory, GameGridInventory, GameSlotInventory, GameGridInventory) CreateMachineInventoryWindow(bool isDraggable = true, bool isCentered = true, int minWidth = 5)
         {
             PixelWindow window = new PixelWindow(isDraggable, "Design Printer", WindowStyle.Machinery);
-            GridPixelElement mainGrid = new GridPixelElement(7, 2, isCentered);
+            GridPixelElement mainGrid = new GridPixelElement(6, 2, isCentered);
 
             GameSlotInventory batterySlot = new GameSlotInventory();
             GameGridInventory moduleGrid = new GameGridInventory(MachineHelper.DEFAULT_MODULE_BAY_CONFIG, MachineHelper.DEFAULT_MODULE_BAY_WIDTH);
@@ -226,7 +274,6 @@ namespace VaporWares
             GameGridInventory inputGrid = new GameGridInventory(2, 4);
             GameSlotInventory chipSlot = new GameSlotInventory(1, 2);
             GameGridInventory outputGrid = new GameGridInventory(6, 6);
-            GameSlotInventory noteSlot = new GameSlotInventory();
 
 
             TagElement batteryLabel = new TagElement().SetText("Battery");
@@ -235,7 +282,6 @@ namespace VaporWares
             TagElement inputLabel = new TagElement().SetText("Dyes");
             TagElement chipLabel = new TagElement().SetText("Design\nChip");
             TagElement outputLabel = new TagElement().SetText("Output");
-            TagElement noteLabel = new TagElement().SetText("Note");
 
             mainGrid.Attach(batteryLabel, 0, 0, minimumHeight: 20, minimumWidth: 20);
             mainGrid.Attach(moduleLabel, 1, 0, minimumHeight: 20, minimumWidth: 20);
@@ -243,7 +289,6 @@ namespace VaporWares
             mainGrid.Attach(inputLabel, 3, 0, minimumHeight: 20, minimumWidth: minWidth);
             mainGrid.Attach(chipLabel, 4, 0, minimumHeight: 20, minimumWidth: minWidth);
             mainGrid.Attach(outputLabel, 5, 0, minimumHeight: 20, minimumWidth: 5);
-            mainGrid.Attach(noteLabel, 6, 0, minimumHeight: 5, minimumWidth: 5);
 
             mainGrid.Attach(batterySlot, 0, 1, minimumHeight: 50, minimumWidth: 20);
             mainGrid.Attach(moduleGrid, 1, 1, minimumHeight: 50, minimumWidth: 116);
@@ -251,26 +296,10 @@ namespace VaporWares
             mainGrid.Attach(inputGrid, 3, 1, minimumHeight: 50, minimumWidth: 40);
             mainGrid.Attach(chipSlot, 4, 1, minimumHeight: 50, minimumWidth: 40);
             mainGrid.Attach(outputGrid, 5, 1, minimumHeight: 100, minimumWidth: 100);
-            mainGrid.Attach(noteSlot, 6, 1, minimumHeight: 5, minimumWidth: 5);
 
             window.Attach(mainGrid);
 
-            return (window, batterySlot, moduleGrid, clothingSlot, inputGrid, chipSlot, outputGrid, noteSlot);
+            return (window, batterySlot, moduleGrid, clothingSlot, inputGrid, chipSlot, outputGrid);
         }
-
-        public static GameItem CreateNote()
-        {
-            GameItem item = DirectoryMaster.Item("postit", isOwned: true);
-
-            item.name = "Design Printer - Instructions";
-            item.shortDescription = "Place a battery in the power slot, undyed clothing into the clothing row, and dyes into the input row. Each print cycle runs for 1 day, dying the clothing with various colors and designs.\n\nUniversal modules can be installed in the module bay to improve power efficiency, production speed, and quality bonuses.";
-
-            item.SetGameItemType(TypeHelper.DOCUMENT);
-            item.EnableTag(GeneralHelper.IMPORTANT_TAG);
-            item.unitValue = 0;
-
-            return item;
-        }
-
     }
 }

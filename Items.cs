@@ -6,18 +6,26 @@ namespace VaporWares
 {
     public class Items
     {
+        public const int MaxKottonItemDurability = 300;
+        public const int MaxZilkItemDurability = 500;
 
+        #region Materials
         public static GameItem CreateKottonBolt()
         {
             GameItem item = ItemDirectory.CreateEmptyItem()
                 .SetName("Kotton Bolt")
                 .SetSpriteAndShapeFromMod("vapor_wares", "kotton_bolt"); //use SetSpriteAndShapeFromMod for sprite from mod. The first parameter is the mod's unique ID, and the second is the name of the sprite in the mod's assets folder (without file extension)
-            item.unitValue = 200; //Use unitValue for base price
+            item.unitValue = 420; //Use unitValue for base price
             item.shortDescription = "A bolt of kotton fabric.";
             item.flavorText = "Made from kotton fibers, this bolt of fabric is used to make simple clothing.";
 
             //item.SetGameItemType("FABRIC"); // set the item's GameItem Type which is used for buyer/seller and storage
             item.SetGameItemType(TypeHelper.MATERIAL);
+
+            var itemFeat = DurabilityHelper.FeatureDurability();
+            item.AddItemFeature(itemFeat);
+            DurabilityHelper.InitItemWithDurabilityPricingMode2(item, 6000, 20);
+            DurabilityHelper.SetDurability(item, 3000, 6000, 3000);
 
             return item;
         }
@@ -26,12 +34,16 @@ namespace VaporWares
             GameItem item = ItemDirectory.CreateEmptyItem()
                 .SetName("Zilk Bolt")
                 .SetSpriteAndShapeFromMod("vapor_wares", "zilk_bolt"); //use SetSpriteAndShapeFromMod for sprite from mod. The first parameter is the mod's unique ID, and the second is the name of the sprite in the mod's assets folder (without file extension)
-            item.unitValue = 320; //Use unitValue for base price
+            item.unitValue = 200; //Use unitValue for base price
             item.shortDescription = "A bolt of Zilk fabric.";
             item.flavorText = "Made from synthetic silk fibers, this bolt of fabric is used to make luxury clothing.";
 
             //item.SetGameItemType("FABRIC"); // set the item's GameItem Type which is used for buyer/seller and storage
             item.SetGameItemType(TypeHelper.MATERIAL);
+
+            item.AddItemFeature(DurabilityHelper.FeatureDurability());
+            DurabilityHelper.InitItemWithDurabilityPricingMode2(item, 6000, 20);
+            DurabilityHelper.SetDurability(item, 3000, 6000, 3000);
 
             return item;
         }
@@ -48,6 +60,10 @@ namespace VaporWares
             item.SetGameItemType(TypeHelper.MATERIAL);
             item.SetGameItemType(TypeHelper.FILTER);
 
+            item.AddItemFeature(DurabilityHelper.FeatureDurability());
+            DurabilityHelper.InitItemWithDurabilityPricingMode2(item, 1000, 10);
+            DurabilityHelper.SetDurability(item, 1000, 1000, 1000);
+
             return item;
         }
         public static GameItem CreateZilkFiber()
@@ -63,17 +79,22 @@ namespace VaporWares
 
             return item;
         }
+        #endregion
         public static GameItem CreateTShirt()
         {
             GameItem item = ItemDirectory.CreateEmptyItem()
                 .SetName("T-Shirt")
                 .SetSpriteAndShapeFromMod("vapor_wares", "tshirt"); //use SetSpriteAndShapeFromMod for sprite from mod. The first parameter is the mod's unique ID, and the second is the name of the sprite in the mod's assets folder (without file extension)
-            item.unitValue = 50; //Use unitValue for base price
+            item.unitValue = 40; //Use unitValue for base price
             item.shortDescription = "A basic kotton T-shirt.";
             item.flavorText = "Made from kotton, this is arguabably the most basic form of clothing on the station.";
 
             item.SetGameItemType(TypeHelper.HOUSEHOLD_GOOD);
-            item.SetGameItemType("CLOTHING"); // set the item's GameItem Type which is used for buyer/seller and storage
+            //item.SetGameItemType("CLOTHING"); // set the item's GameItem Type which is used for buyer/seller and storage
+
+            item.AddItemFeature(DurabilityHelper.FeatureDurability());
+            DurabilityHelper.InitItemWithDurabilityPricingMode2(item, MaxKottonItemDurability, 10);
+            DurabilityHelper.SetDurability(item, 100, MaxKottonItemDurability, 100);
 
             return item;
         }
@@ -82,12 +103,16 @@ namespace VaporWares
             GameItem item = ItemDirectory.CreateEmptyItem()
                 .SetName("T-Shirt (Dyed)")
                 .SetSpriteAndShapeFromMod("vapor_wares", "tshirt_cyan"); //use SetSpriteAndShapeFromMod for sprite from mod. The first parameter is the mod's unique ID, and the second is the name of the sprite in the mod's assets folder (without file extension)
-            item.unitValue = 60; //Use unitValue for base price
+            item.unitValue = 50; //Use unitValue for base price
             item.shortDescription = "A dyed kotton T-shirt.";
             item.flavorText = "Made from kotton, this is arguabably the most basic form of clothing on the station.";
 
             item.SetGameItemType(TypeHelper.HOUSEHOLD_GOOD);
-            item.SetGameItemType("CLOTHING"); // set the item's GameItem Type which is used for buyer/seller and storage
+            //item.SetGameItemType("CLOTHING"); // set the item's GameItem Type which is used for buyer/seller and storage
+
+            item.AddItemFeature(DurabilityHelper.FeatureDurability());
+            DurabilityHelper.InitItemWithDurabilityPricingMode2(item, MaxKottonItemDurability, 10);
+            DurabilityHelper.SetDurability(item, 100, MaxKottonItemDurability, 100);
 
             return item;
         }
@@ -102,7 +127,30 @@ namespace VaporWares
             item.flavorText = "Skulls, they just work for some people.";
 
             item.SetGameItemType(TypeHelper.HOUSEHOLD_GOOD);
-            item.SetGameItemType("CLOTHING"); // set the item's GameItem Type which is used for buyer/seller and storage
+            //item.SetGameItemType("CLOTHING"); // set the item's GameItem Type which is used for buyer/seller and storage
+
+            item.AddItemFeature(DurabilityHelper.FeatureDurability());
+            DurabilityHelper.InitItemWithDurabilityPricingMode2(item, MaxKottonItemDurability, 15);
+            DurabilityHelper.SetDurability(item, 100, MaxKottonItemDurability, 100);
+
+            return item;
+        }
+        public static GameItem CreatePants()
+        {
+            GameItem item = ItemDirectory.CreateEmptyItem()
+                .SetName("Pants")
+                .SetSpriteAndShapeFromMod("vapor_wares", "pants_gray"); //use SetSpriteAndShapeFromMod for sprite from mod. The first parameter is the mod's unique ID, and the second is the name of the sprite in the mod's assets folder (without file extension)
+            item.unitValue = 50; //Use unitValue for base price
+            item.shortDescription = "A basic kotton pair of pants.";
+            item.flavorText = "Made from kotton, this is arguabably the most basic form of clothing on the station.";
+
+            item.SetGameItemType(TypeHelper.HOUSEHOLD_GOOD);
+            item.EnableTag("CLOTHING");
+            //item.SetGameItemType("CLOTHING"); // set the item's GameItem Type which is used for buyer/seller and storage
+
+            item.AddItemFeature(DurabilityHelper.FeatureDurability());
+            DurabilityHelper.InitItemWithDurabilityPricingMode2(item, MaxKottonItemDurability, 15);
+            DurabilityHelper.SetDurability(item, 100, MaxKottonItemDurability, 100);
 
             return item;
         }
@@ -111,12 +159,17 @@ namespace VaporWares
             GameItem item = ItemDirectory.CreateEmptyItem()
                 .SetName("Sleeveless Shirt")
                 .SetSpriteAndShapeFromMod("vapor_wares", "sleeveless_shirt"); //use SetSpriteAndShapeFromMod for sprite from mod. The first parameter is the mod's unique ID, and the second is the name of the sprite in the mod's assets folder (without file extension)
-            item.unitValue = 45; //Use unitValue for base price
+            item.unitValue = 35; //Use unitValue for base price
             item.shortDescription = "A basic kotton Shirt without sleeves.";
             item.flavorText = "Made from kotton, this sleeveless shirt works best as an undershirt.";
 
             item.SetGameItemType(TypeHelper.HOUSEHOLD_GOOD);
-            item.SetGameItemType("CLOTHING"); // set the item's GameItem Type which is used for buyer/seller and storage
+            item.EnableTag("Clothing");
+            //item.SetGameItemType("CLOTHING"); // set the item's GameItem Type which is used for buyer/seller and storage
+
+            item.AddItemFeature(DurabilityHelper.FeatureDurability());
+            DurabilityHelper.InitItemWithDurabilityPricingMode2(item, MaxKottonItemDurability, 5);
+            DurabilityHelper.SetDurability(item, 100, MaxKottonItemDurability, 100);
 
             return item;
         }
@@ -130,7 +183,11 @@ namespace VaporWares
             item.flavorText = "Made from kotton, this sleeveless shirt works best as an undershirt.";
 
             item.SetGameItemType(TypeHelper.HOUSEHOLD_GOOD);
-            item.SetGameItemType("CLOTHING"); // set the item's GameItem Type which is used for buyer/seller and storage
+            //item.SetGameItemType("CLOTHING"); // set the item's GameItem Type which is used for buyer/seller and storage
+
+            item.AddItemFeature(DurabilityHelper.FeatureDurability());
+            DurabilityHelper.InitItemWithDurabilityPricingMode2(item, MaxKottonItemDurability, 5);
+            DurabilityHelper.SetDurability(item, 100, MaxKottonItemDurability, 100);
 
             return item;
         }
@@ -144,7 +201,11 @@ namespace VaporWares
             item.flavorText = "Skulls, they just work for some people.";
 
             item.SetGameItemType(TypeHelper.HOUSEHOLD_GOOD);
-            item.SetGameItemType("CLOTHING"); // set the item's GameItem Type which is used for buyer/seller and storage
+            //item.SetGameItemType("CLOTHING"); // set the item's GameItem Type which is used for buyer/seller and storage
+
+            item.AddItemFeature(DurabilityHelper.FeatureDurability());
+            DurabilityHelper.InitItemWithDurabilityPricingMode2(item, MaxKottonItemDurability, 10);
+            DurabilityHelper.SetDurability(item, 100, MaxKottonItemDurability, 100);
 
             return item;
         }
@@ -153,12 +214,16 @@ namespace VaporWares
             GameItem item = ItemDirectory.CreateEmptyItem()
                 .SetName("Beanie")
                 .SetSpriteAndShapeFromMod("vapor_wares", "sleeveless_shirt"); //use SetSpriteAndShapeFromMod for sprite from mod. The first parameter is the mod's unique ID, and the second is the name of the sprite in the mod's assets folder (without file extension)
-            item.unitValue = 30; //Use unitValue for base price
+            item.unitValue = 35; //Use unitValue for base price
             item.shortDescription = "A basic kotton beanie.";
             item.flavorText = "Made from kotton, this beanie keeps folks warm when the power drops out.";
 
             item.SetGameItemType(TypeHelper.HOUSEHOLD_GOOD);
-            item.SetGameItemType("CLOTHING"); // set the item's GameItem Type which is used for buyer/seller and storage
+            //item.SetGameItemType("CLOTHING"); // set the item's GameItem Type which is used for buyer/seller and storage
+
+            item.AddItemFeature(DurabilityHelper.FeatureDurability());
+            DurabilityHelper.InitItemWithDurabilityPricingMode2(item, MaxKottonItemDurability, 5);
+            DurabilityHelper.SetDurability(item, 100, MaxKottonItemDurability, 100);
 
             return item;
         }
@@ -167,28 +232,36 @@ namespace VaporWares
             GameItem item = ItemDirectory.CreateEmptyItem()
                 .SetName("Zilk Scarf")
                 .SetSpriteAndShapeFromMod("vapor_wares", "zilk_fabric"); //use SetSpriteAndShapeFromMod for sprite from mod. The first parameter is the mod's unique ID, and the second is the name of the sprite in the mod's assets folder (without file extension)
-            item.unitValue = 100; //Use unitValue for base price
+            item.unitValue = 220; //Use unitValue for base price
             item.shortDescription = "A scarf make of Zilk.";
             item.flavorText = "Made from Zilk, this scarf is both comfortable and fashionable.";
 
             item.SetGameItemType(TypeHelper.LUXURY_ITEM);
             item.SetGameItemType(TypeHelper.HOUSEHOLD_GOOD);
-            item.SetGameItemType("CLOTHING"); // set the item's GameItem Type which is used for buyer/seller and storage
+            //item.SetGameItemType("CLOTHING"); // set the item's GameItem Type which is used for buyer/seller and storage
+
+            item.AddItemFeature(DurabilityHelper.FeatureDurability());
+            DurabilityHelper.InitItemWithDurabilityPricingMode2(item, MaxZilkItemDurability, 20);
+            DurabilityHelper.SetDurability(item, 100, MaxZilkItemDurability, 100);
 
             return item;
         }
         public static GameItem CreateZilkTShirt()
         {
             GameItem item = ItemDirectory.CreateEmptyItem()
-                .SetName("Zilk T-Shirt")
-                .SetSpriteAndShapeFromMod("vapor_wares", "zilk_tshirt"); //use SetSpriteAndShapeFromMod for sprite from mod. The first parameter is the mod's unique ID, and the second is the name of the sprite in the mod's assets folder (without file extension)
-            item.unitValue = 75; //Use unitValue for base price
-            item.shortDescription = "A t-shirt make of Zilk.";
+                .SetName("Zilk Shirt")
+                .SetSpriteAndShapeFromMod("vapor_wares", "zilk_shirt"); //use SetSpriteAndShapeFromMod for sprite from mod. The first parameter is the mod's unique ID, and the second is the name of the sprite in the mod's assets folder (without file extension)
+            item.unitValue = 200; //Use unitValue for base price
+            item.shortDescription = "A shirt make of Zilk.";
             item.flavorText = "Made from Zilk, this t-shirt is both comfortable and fashionable.";
 
             item.SetGameItemType(TypeHelper.LUXURY_ITEM);
             item.SetGameItemType(TypeHelper.HOUSEHOLD_GOOD);
-            item.SetGameItemType("CLOTHING"); // set the item's GameItem Type which is used for buyer/seller and storage
+            //item.SetGameItemType("CLOTHING"); // set the item's GameItem Type which is used for buyer/seller and storage
+
+            item.AddItemFeature(DurabilityHelper.FeatureDurability());
+            DurabilityHelper.InitItemWithDurabilityPricingMode2(item, MaxZilkItemDurability, 30);
+            DurabilityHelper.SetDurability(item, 100, MaxZilkItemDurability, 100);
 
             return item;
         }
@@ -198,22 +271,36 @@ namespace VaporWares
             GameItem item = ItemDirectory.CreateEmptyItem()
                 .SetName("Chip (Kotton TShirt)")
                 .SetSpriteAndShapeFromMod("vapor_wares", "tailor_chip_basic"); //use SetSpriteAndShapeFromMod for sprite from mod. The first parameter is the mod's unique ID, and the second is the name of the sprite in the mod's assets folder (without file extension)
-            item.unitValue = 80; //Use unitValue for base price
+            item.unitValue = 120; //Use unitValue for base price
             item.shortDescription = "A chip for making Kotton t-shirts.";
-            item.flavorText = "<b>Resources:</b>\nThree(3) Kotton Fabric\n<b>Produces:</b>\nFour(4) t-shirts\n<b>Progress:</b>\n45";
+            item.flavorText = "<b>Resources:</b>\n200 Durability of Kotton per Shirt\n<b>Produces:</b>\nOne(1) t-shirt (100)\n<b>Progress:</b>\n20";
 
             item.SetGameItemType(TypeHelper.PRINTER_MODULE);
             
+            return item;
+        }
+
+        public static GameItem CreateTailorChipPants()
+        {
+            GameItem item = ItemDirectory.CreateEmptyItem()
+                .SetName("Chip (Kotton Pants)")
+                .SetSpriteAndShapeFromMod("vapor_wares", "tailor_chip_basic"); //use SetSpriteAndShapeFromMod for sprite from mod. The first parameter is the mod's unique ID, and the second is the name of the sprite in the mod's assets folder (without file extension)
+            item.unitValue = 120; //Use unitValue for base price
+            item.shortDescription = "A chip for making Kotton pants.";
+            item.flavorText = "<b>Resources:</b>\n250 Durability of Kotton per Pants\n<b>Produces:</b>\nOne(1) pants (100)\n<b>Progress:</b>\n24";
+
+            item.SetGameItemType(TypeHelper.PRINTER_MODULE);
+
             return item;
         }
         public static GameItem CreateTailorChipMassTShirt()
         {
             GameItem item = ItemDirectory.CreateEmptyItem()
                 .SetName("Chip (Mass Kotton TShirt)")
-                .SetSpriteAndShapeFromMod("vapor_wares", "tailor_chip_basic"); //use SetSpriteAndShapeFromMod for sprite from mod. The first parameter is the mod's unique ID, and the second is the name of the sprite in the mod's assets folder (without file extension)
-            item.unitValue = 80; //Use unitValue for base price
+                .SetSpriteAndShapeFromMod("vapor_wares", "tailor_chip_mass"); //use SetSpriteAndShapeFromMod for sprite from mod. The first parameter is the mod's unique ID, and the second is the name of the sprite in the mod's assets folder (without file extension)
+            item.unitValue = 220; //Use unitValue for base price
             item.shortDescription = "A chip for mass producing Kotton t-shirts.";
-            item.flavorText = "<b>Resources:</b>\nOne(1) Kotton Bolt\n<b>Produces:</b>\nFour(4) t-shirts\n<b>Progress:</b>\n30";
+            item.flavorText = "<b>Resources:</b>\n175 Durability of Kotton per Shirt\n<b>Produces:</b>\nUpto Four(4) t-shirts (50)\n<b>Progress:</b>\n65";
 
             item.SetGameItemType(TypeHelper.PRINTER_MODULE);
 
@@ -224,9 +311,9 @@ namespace VaporWares
             GameItem item = ItemDirectory.CreateEmptyItem()
                 .SetName("Chip (Kotton Sleeveless Shirt)")
                 .SetSpriteAndShapeFromMod("vapor_wares", "tailor_chip_basic"); //use SetSpriteAndShapeFromMod for sprite from mod. The first parameter is the mod's unique ID, and the second is the name of the sprite in the mod's assets folder (without file extension)
-            item.unitValue = 70; //Use unitValue for base price
+            item.unitValue = 100; //Use unitValue for base price
             item.shortDescription = "A chip for making Kotton sleeveless shirts.";
-            item.flavorText = "Produces two(2) sleeveless shirts for one(1) Kotton Fabric.";
+            item.flavorText = "<b>Resources:</b>\n180 Durability of Kotton per Shirt\n<b>Produces:</b>\nOne(1) sleeveless shirts (100)\n<b>Progress:</b>\n16";
 
             item.SetGameItemType(TypeHelper.PRINTER_MODULE);
 
@@ -237,9 +324,9 @@ namespace VaporWares
             GameItem item = ItemDirectory.CreateEmptyItem()
                 .SetName("Chip (Beanie)")
                 .SetSpriteAndShapeFromMod("vapor_wares", "tailor_chip_basic"); //use SetSpriteAndShapeFromMod for sprite from mod. The first parameter is the mod's unique ID, and the second is the name of the sprite in the mod's assets folder (without file extension)
-            item.unitValue = 75; //Use unitValue for base price
+            item.unitValue = 80; //Use unitValue for base price
             item.shortDescription = "A chip for making Kotton beanies.";
-            item.flavorText = "Produces three(3) beanies for one(1) Kotton Fabric.";
+            item.flavorText = "<b>Resources:</b>\n120 Durability of Kotton per Beanie\n<b>Produces:</b>\nUpto Two(2) beanies (100)\n<b>Progress:</b>\n18";
 
             item.SetGameItemType(TypeHelper.PRINTER_MODULE);
 
@@ -354,6 +441,7 @@ namespace VaporWares
                 }
                 return true;
             };
+            DurabilityHelper.SetDurability(item, 200, 200, 200);
 
             return item;
         }
@@ -370,6 +458,7 @@ namespace VaporWares
             {
                 //Apply dye to clothing?
             };
+            DurabilityHelper.SetDurability(item, 200, 200, 200);
 
             return item;
         }
@@ -386,6 +475,7 @@ namespace VaporWares
             {
                 //Apply dye to clothing?
             };
+            DurabilityHelper.SetDurability(item, 200, 200, 200);
 
             return item;
         }
@@ -402,6 +492,7 @@ namespace VaporWares
             {
                 //Apply dye to clothing?
             };
+            DurabilityHelper.SetDurability(item, 200, 200, 200);
 
             return item;
         }
@@ -413,6 +504,7 @@ namespace VaporWares
             item.unitValue = 200; //Use unitValue for base price
             item.shortDescription = "A cartridge of dyes.";
             item.flavorText = "Used in an AutoDesign to print designs on clothing.";
+            DurabilityHelper.SetDurability(item, 600, 600, 600);
 
             return item;
         }
