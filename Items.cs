@@ -383,64 +383,64 @@ namespace VaporWares
             item.shortDescription = "A bottle of cyan dye.";
             item.flavorText = "Used to dye clothing, or used in an AutoDesign to print designs on clothing.";
 
-            item.onItemTargetItemFunc = (itemA, itemB) =>
-            {
-                //Apply dye to clothing?
-                switch(itemB.identifier)
-                {
-                    case "vaporwares_clothing_tshirt":
-                        {
-                            itemB.Destroy();
-                            itemB.parentInventory.TryAcceptAll(ModHelper.SpawnItem("vaporwares_clothing_tshirt_dyed"));
-                            break;
-                        }
-                    default:
-                        {
-                            break;
-                        }
-                };
-            };
-            item.onItemTargetThisFunc = (itemA, itemB) =>
-            {
-                //Apply dye to clothing?
-                switch (itemB.identifier)
-                {
-                    case "vaporwares_clothing_tshirt":
-                        {
-                            itemB.Destroy();
-                            itemB.parentInventory.TryAcceptAll(ModHelper.SpawnItem("vaporwares_clothing_tshirt_dyed"));
-                            break;
-                        }
-                    default:
-                        {
-                            break;
-                        }
-                }
-                ;
-            };
-            item.canActivateSlotItemFunc = (_, _, _) =>
-            {
-                return true;
-            };
+            //item.onItemTargetItemFunc = (itemA, itemB) =>
+            //{
+            //    //Apply dye to clothing?
+            //    switch(itemB.identifier)
+            //    {
+            //        case "vaporwares_clothing_tshirt":
+            //            {
+            //                itemB.Destroy();
+            //                itemB.parentInventory.TryAcceptAll(ModHelper.SpawnItem("vaporwares_clothing_tshirt_dyed"));
+            //                break;
+            //            }
+            //        default:
+            //            {
+            //                break;
+            //            }
+            //    };
+            //};
+            //item.onItemTargetThisFunc = (itemA, itemB) =>
+            //{
+            //    //Apply dye to clothing?
+            //    switch (itemB.identifier)
+            //    {
+            //        case "vaporwares_clothing_tshirt":
+            //            {
+            //                itemB.Destroy();
+            //                itemB.parentInventory.TryAcceptAll(ModHelper.SpawnItem("vaporwares_clothing_tshirt_dyed"));
+            //                break;
+            //            }
+            //        default:
+            //            {
+            //                break;
+            //            }
+            //    }
+            //    ;
+            //};
+            //item.canActivateSlotItemFunc = (_, _, _) =>
+            //{
+            //    return true;
+            //};
 
-            item.canUseOutsideCombat = true;
-            item.canItemTargetThisFunc = (itemA, itemB) =>
-            {
-                if (itemB.identifier.Contains("vaporwares_clothing_"))
-                {
-                    return true;
-                }
-                return true;
-            };
+            //item.canUseOutsideCombat = true;
+            //item.canItemTargetThisFunc = (itemA, itemB) =>
+            //{
+            //    if (itemB.identifier.Contains("vaporwares_clothing_"))
+            //    {
+            //        return true;
+            //    }
+            //    return true;
+            //};
 
-            item.canItemTargetItemFunc = (itemA, itemB) =>
-            {
-                if (itemB.identifier.Contains("vaporwares_clothing_"))
-                {
-                    return true;
-                }
-                return true;
-            };
+            //item.canItemTargetItemFunc = (itemA, itemB) =>
+            //{
+            //    if (itemB.identifier.Contains("vaporwares_clothing_"))
+            //    {
+            //        return true;
+            //    }
+            //    return true;
+            //};
             DurabilityHelper.SetDurability(item, 200, 200, 200);
 
             return item;
@@ -508,5 +508,22 @@ namespace VaporWares
 
             return item;
         }
+
+        public static GameItem CreateTailorBook()
+        {
+            GameItem item = ItemDirectory.CreateEmptyItem()
+                .SetName("Tailoring Book")
+                .SetSpriteAndShapeFromMod("vapor_wares", "dye_cartridge"); //use SetSpriteAndShapeFromMod for sprite from mod. The first parameter is the mod's unique ID, and the second is the name of the sprite in the mod's assets folder (without file extension)
+            item.unitValue = 50; //Use unitValue for base price
+            item.shortDescription = "A worn book on Tailoring.";
+            item.flavorText = "Direction on the usage of Fabric Machinery.";
+
+            PaperBookData temp = ModHelper.ParsePaperBook("tailor_guide");
+
+            BookHelper.InitBookItem(item, "tailor_guide");
+
+            return item;
+        }
+
     }
 }

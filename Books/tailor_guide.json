@@ -1,0 +1,144 @@
+{
+  "id": "tailor_guide",
+  "title": "Tailoring Guide",
+  "background": "tutorial_sheet",
+  "width": 440.0,
+  "height": 640.0,
+  "chrome": [
+    {
+      "type": "button",
+      "id": "close",
+      "x": 289.5,
+      "y": 3.5,
+      "w": 20.0,
+      "h": 21.5,
+      "action": "close"
+    },
+    {
+      "type": "button",
+      "id": "zoom",
+      "x": 256.0,
+      "y": 5.0,
+      "w": 20.0,
+      "h": 21.5,
+      "action": "zoom"
+    },
+    {
+      "type": "button",
+      "id": "flip_left",
+      "x": 110.0,
+      "y": 370.5,
+      "w": 23.0,
+      "h": 23.0,
+      "action": "flip_left"
+    },
+    {
+      "type": "button",
+      "id": "flip_right",
+      "x": 184.5,
+      "y": 368.0,
+      "w": 20.0,
+      "h": 25.0,
+      "action": "flip_right"
+    },
+    {
+      "id": "page_indicator",
+      "x": 133.5,
+      "y": 362.5,
+      "w": 47.0,
+      "h": 35.5,
+      "style": "page_number",
+      "align": "center",
+      "valign": "middle",
+      "wrap": false,
+      "action": "page_indicator"
+    }
+  ],
+  "templates": [
+    {
+      "id": "tutorial_page",
+      "elements": [
+        {
+          "id": "title",
+          "x": 16.0,
+          "y": 20.0,
+          "w": 188.0,
+          "h": 18.0,
+          "text": "Title",
+          "style": "title",
+          "align": "center",
+          "wrap": false,
+          "slot": "title"
+        },
+        {
+          "type": "flow",
+          "id": "body_flow",
+          "x": 16.0,
+          "y": 46.0,
+          "w": 188.0,
+          "h": 250.0,
+          "spacing": 4.0
+        },
+        {
+          "id": "body",
+          "w": 0.0,
+          "h": 0.0,
+          "text": "Body text.",
+          "autoHeight": true,
+          "slot": "body",
+          "flow": "body_flow"
+        }
+      ]
+    }
+  ],
+  "pages": [
+    {
+      "name": "Sheet",
+      "template": "guide_page",
+      "slots": {
+        "title": "Tailoring Overview",
+        "body": "\tWelcome to your guide to tailoring. Each of the following pages will train you in the operation of a tailoring tool and it's required materials. For now we'll explain the basics of tailoring and your means of making a profit in your new enterprise.\r\n\r\n\tClothing is made out of two main materials, Kotton and Zilk. Kotton is a mass produced fiber genetically derived from cotton, it's the basis for the majority of clothing on the lower levels, and work clothing for middle levels. Zilk is a synthetic silk formula that is mostly worn by the upper levels, and formal wear for the middle levels.\r\n\r\n\tYou may find it difficult to source Kotton on station, especially in it's fiber form, and may have to result to buying Kotton fabric to create your clothing. We personally recommend starting a hydroponic garden, and growing your own Kotton when you're able. You may wish to find an Kotton Loom module to skip having to manage your own Auto-Loom. Zilk is another matter, you will have to buy it as the formula is propritary.",
+        "header": "Tailoring Trade Commission"
+      },
+      "elements": []
+    },
+    {
+      "name": "Page 2",
+      "template": "guide_page",
+      "slots": {
+        "title": "Auto-Loom Operation",
+        "body": "\tThe Auto-Loom is a machine capable of taking fibers and producing fabrics, or taking fabrics and combining them into a bolt of cloth for easier storage and usage in other devices. The Auto-Loom requires a battery or means of power to operate each night, and will perform a single job per night.\r\n\r\n\tOnly two module types work, they are Efficiency and Performance. Efficiency will reduce nightly power usage, and Performance will increase how much work is done per night.\r\n\r\nJobs:\r\n1 Kotton Fiber = 1 Kotton Fabric (upto 3 per night)\r\n3 Kotton Fabric = 1 Kotton Fabric Bolt.\r\n2 Kotton Fabric Bolts will combine their durability together into one bolt. Any leftover will be lost.\r\n3 Zilk Fiber = 2 Zilk Fabric.\r\n3 Zilk Fabric = 1 Zilk Fabric Bolt.\r\n2 Zilk Fabric Bolts will combine their durability together into one bolt. Any leftover will be lost.",
+        "header": "Tailoring Trade Commission"
+      },
+      "elements": []
+    },
+    {
+      "name": "Page 3",
+      "template": "guide_page",
+      "slots": {
+        "title": "Auto-Tailor Operation",
+        "body": "The Auto-Tailor.\r\n\r\n\tOnly two module types work, they are Efficiency and Performance. Efficiency will reduce nightly power usage, and Performance will increase how much work is done per night.",
+        "header": "Tailoring Trade Commission"
+      },
+      "elements": []
+    },
+    {
+      "name": "Page 4",
+      "template": "guide_page",
+      "slots": {
+        "title": "Design Printer Operation",
+        "body": "The Design Printer.\r\n\r\n\tOnly two module types work, they are Efficiency and Performance. Efficiency will reduce nightly power usage, and Performance will increase how much work is done per night.",
+        "header": "Tailoring Trade Commission"
+      },
+      "elements": []
+    }
+  ],
+  "item": {
+    "id": "tailor_guide_guide",
+    "name": "Tailoring Guide",
+    "nameLoc": "vapor_wares",
+    "description": "Learn the basics of Tailoring",
+    "value": 50
+  },
+  "locales": []
+}

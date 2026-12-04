@@ -61,6 +61,7 @@ namespace VaporWares
                 modItemDirectory.Add("vaporwares_dye_yellow", Items.CreateDyeYellow);
                 modItemDirectory.Add("vaporwares_dye_magenta", Items.CreateDyeMagenta);
                 modItemDirectory.Add("vaporwares_dye_cartridge", Items.CreateDyeCartridge);
+                modItemDirectory.Add("vaporwares_book_tailor", Items.CreateTailorBook);
             };
 
             //Debugging hook
@@ -68,14 +69,6 @@ namespace VaporWares
             //{
             //    PlayerStore.Instance.AddedItemToMainInvArea(DirectoryMaster.Item("purple_blood_synthesizer"));
             //};
-
-            var clientS = StoreClientManager.PickSupplierClient();
-            StoreClient clothingBuyer = new StoreClient();
-            clothingBuyer.clientBuyingTagList = new List<string>();
-            clothingBuyer.clientBuyingTagList.Add("CLOTHING");
-
-            LootTable.CreateInstance("LT_Clothing");
-
 
             // Add what dr. jackson might have in stock
             ModHook.OnPlaceInventorInventoryItemLate += (List<GameItem> items) =>
@@ -104,7 +97,7 @@ namespace VaporWares
             // options and configuration here. Examples:
             //   ModHook.OnGameLoadedInit += OnGameLoaded;
             //   ModHelper.AddLootEntry(Manifest.ID, "junkTable", "my_item", 10);
-            Log.Log("Enabled.");
+            Log.Log("VaporeWares: Enabled.");
 
             //Modify Household Goods Table
             ModHelper.AddLootEntry("vapor_wares", "householdTable", "vaporware_clothing_tshirt", 10);
@@ -115,15 +108,16 @@ namespace VaporWares
             ModHelper.RegisterLootTable("vapor_wares", "vaporwares_dg_table", ("vaporeware_clothing_tshirt", 700), ("vaporeware_clothing_pants", 700), ("vaporeware_clothing_beanie", 700), ("vaporware_clothing_zilk_scarf", 5));
             ModHelper.AddLootGroupEntry("vapor_wares", "dumpingGroundTG", "vaporwares_dg_table", 250);
 
+            Log.Log("VaporeWares: Loot Tables Modified.");
 
             //// Upgrades on your own tab.
-            ModHelper.AddNetworkUpgrade("vapor_wares", "vaporwares.SHOP",
-                cost: 400,
-                subtitle: "Supplier",                          // the card it sits in
-                title: () => ModHelper.GetLocalized("vapor_wares", "network_shop_title"),
-                description: () => ModHelper.GetLocalized("vapor_wares", "network_shop_desc"),
-                onUnlock: () => ModHelper.SetModDataBool("vapor_wares","textile_shop",true),
-                iconKey: "vapor_wares:shop_icon");              // a sprite from your Textures/Items
+            //ModHelper.AddNetworkUpgrade("vapor_wares", "vaporwares.SHOP",
+            //    cost: 400,
+            //    subtitle: "Supplier",                          // the card it sits in
+            //    title: () => ModHelper.GetLocalized("vapor_wares", "network_shop_title"),
+            //    description: () => ModHelper.GetLocalized("vapor_wares", "network_shop_desc"),
+            //    onUnlock: () => ModHelper.SetModDataBool("vapor_wares","textile_shop",true),
+            //    iconKey: "vapor_wares:shop_icon");              // a sprite from your Textures/Items
                 
 
             // A repeatable upgrade: usable again after the cooldown, like Evidence Removal.
@@ -136,11 +130,12 @@ namespace VaporWares
             //    alreadyBought: () => "The inspector is already paid off.");
 
             // Upgrades on your own tab.
-            ModHelper.SetNetworkTabLabel("vapor_wares", () => "Vapor Wares");
+            //ModHelper.SetNetworkTabLabel("vapor_wares", () => "Vapor Wares");
             //ModHelper.AddNetworkUpgrade("vapor_wares", "my_mod_id.DRONE", 800, "Logistics",
             //    () => "Delivery drone", () => "Deliveries arrive a day earlier.", () => droneUnlocked = true,
             //    tab: "vaporwares");
 
+            Log.Log("VaporeWares: Networking Created.");
 
 
             ModHelper.AddStartingScenario("vapor_wares", "vaporwares.tailor",
@@ -154,22 +149,26 @@ namespace VaporWares
             onStart: () =>
             {
                 ModHelper.MoveItemToInventory(ModHelper.SpawnItem("energy_credit"));
-                ModHelper.MoveItemToInventory(ModHelper.SpawnItem("energy_credit"));
-                ModHelper.MoveItemToInventory(ModHelper.SpawnItem("energy_credit"));
-                ModHelper.MoveItemToInventory(ModHelper.SpawnItem("kotton_fiber"));
-                ModHelper.MoveItemToInventory(ModHelper.SpawnItem("kotton_fiber"));
+                //ModHelper.MoveItemToInventory(ModHelper.SpawnItem("energy_credit"));
+                //ModHelper.MoveItemToInventory(ModHelper.SpawnItem("energy_credit"));
+                //ModHelper.MoveItemToInventory(ModHelper.SpawnItem("kotton_fiber"));
+                //ModHelper.MoveItemToInventory(ModHelper.SpawnItem("kotton_fiber"));
+                ModHelper.MoveItemToInventory(ModHelper.SpawnItem("kotton_fabric"));
+                ModHelper.MoveItemToInventory(ModHelper.SpawnItem("kotton_fabric"));
                 ModHelper.MoveItemToInventory(ItemFeatureHelper.SetShabby(ModHelper.SpawnItem("vaporwares_autotailor")));
-                ModHelper.MoveItemToInventory(ItemFeatureHelper.SetShabby(ModHelper.SpawnItem("vaporwares_autoloom")));
+                //ModHelper.MoveItemToInventory(ItemFeatureHelper.SetShabby(ModHelper.SpawnItem("vaporwares_autoloom")));
                 //ModHelper.MoveItemToInventory(ItemFeatureHelper.SetShabby(ModHelper.SpawnItem("vaporwares_designprinter")));
                 ModHelper.MoveItemToInventory(ModHelper.SpawnItem("vaporwares_chip_tshirt"));
-                ModHelper.MoveItemToInventory(ModHelper.SpawnItem("vaporwares_chip_sleeveless"));
-                ModHelper.MoveItemToInventory(ModHelper.SpawnItem("vaporwares_design_skull"));
-                ModHelper.AddCredit(-100, false);
+                //ModHelper.MoveItemToInventory(ModHelper.SpawnItem("vaporwares_chip_sleeveless"));
+                ModHelper.MoveItemToInventory(ModHelper.SpawnItem("vaporwares_book_tailor"));
+                ModHelper.AddCredit(-150, false);
             },
             iconKey: "vapor_wares:scenario_tailor",          // a sprite from your Textures/Items
             tag: () => "Advanced start",                // optional short line next to the name
             skipIntro: true,
             tagTone: StartingScenario.TagTone.Warning); // Positive (green), Warning (orange), Danger (red)
+
+            Log.Log("VaporeWares: Scenario created.");
 
             #region Debug Functionality
             ModHelper.AddDebugFunction("vapor_wares", ModHelper.DEBUG_CATEGORY_SPAWN, "Spawn My Items", () =>
@@ -185,6 +184,7 @@ namespace VaporWares
                 ModHelper.MoveItemToInventory(ModHelper.SpawnItem("vaporwares_autotailor"));
             });
 
+            Log.Log("VaporeWares: Debug functionality added.");
             // tall: true gives the button twice the normal height, for the one you press most.
             //ModHelper.AddDebugFunction("my_mod_id", ModHelper.DEBUG_CATEGORY_COMMAND, "Reset My Mod State", ResetState, tall: true);
             #endregion
@@ -248,6 +248,7 @@ namespace VaporWares
             ModHelper.AfterhourEffect(() => "Dock workers are watching"),   // text only, neutral
                 },
                 dailyChancePercent: 10f);
+            Log.Log("VaporeWares: Afterhours location loaded.");
 
         }
 
